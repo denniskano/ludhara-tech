@@ -1,0 +1,8 @@
+azure/salidas.env
+confluent/salidas.env
+confluent/datagen.json
+motores/catalogo.env
+motores/lector.env
+motores/spark.env
+motores/trino/catalog/tableflow.properties
+motores/spark/spark-defaults.conf

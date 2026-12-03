@@ -39,6 +39,7 @@ Databricks  ·  Unity Catalog  ·  external table, solo lectura
 | [05-caminos-rdv.md](05-caminos-rdv.md) | Los cuatro caminos de un tópico a RDV y a Databricks, y cuándo es Delta o Iceberg |
 | [demo-basic-eastus2.md](demo-basic-eastus2.md) | Qué aprovisionar y configurar para la demo A en un cluster Basic público de eastus2 |
 | [../poc-tableflow-lake-polaris/README.md](../poc-tableflow-lake-polaris/README.md) | Segunda POC, separada: Tableflow en Iceberg y Apache Polaris. La corrida de diciembre de 2026 se desarmó; el catálogo no se publicó |
+| [../poc-tableflow-lake-iceberg/README.md](../poc-tableflow-lake-iceberg/README.md) | Tableflow en Iceberg sobre ADLS. El catálogo es el Iceberg REST de Tableflow. Spark y Trino leen la misma tabla |
 | [manual-consolas.md](manual-consolas.md) | Los mismos pasos desde el portal de Azure y la consola de Confluent |
 | [azure/desplegar.sh](azure/desplegar.sh) | Crea el ADLS Gen2 en la suscripción personal e imprime los datos para Confluent |
 | [azure/databricks.sh](azure/databricks.sh) | Crea el workspace Premium, el Access Connector y el external location de solo lectura |

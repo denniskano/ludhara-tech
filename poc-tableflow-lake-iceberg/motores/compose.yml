@@ -1,0 +1,20 @@
+# Spark y Trino leen el mismo catálogo REST de Tableflow y el mismo ADLS.
+# motores/desplegar.sh escribe las propiedades con los secretos antes de subir esto.
+services:
+  trino:
+    image: trinodb/trino:476
+    container_name: tableflow-iceberg-trino
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./trino/catalog/tableflow.properties:/etc/trino/catalog/tableflow.properties:ro
+  spark:
+    image: tabulario/spark-iceberg
+    container_name: tableflow-iceberg-spark
+    ports:
+      - "8888:8888"
+      - "4040:4040"
+    env_file:
+      - spark.env
+    volumes:
+      - ./spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
