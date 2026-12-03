@@ -1,0 +1,7 @@
+azure/salidas.env
+confluent/salidas.env
+confluent/datagen.json
+polaris.env
+polaris/root.env
+polaris/tunnel.log
+polaris/tunnel.pid

@@ -38,15 +38,15 @@ Databricks  ·  Unity Catalog  ·  external table, solo lectura
 | [04-polaris.md](04-polaris.md) | Qué es Polaris en esta solución y por qué queda fuera del camino privado |
 | [05-caminos-rdv.md](05-caminos-rdv.md) | Los cuatro caminos de un tópico a RDV y a Databricks, y cuándo es Delta o Iceberg |
 | [demo-basic-eastus2.md](demo-basic-eastus2.md) | Qué aprovisionar y configurar para la demo A en un cluster Basic público de eastus2 |
-| [demo-polaris-eastus2.md](demo-polaris-eastus2.md) | Segunda POC, separada: Tableflow en Iceberg y Apache Polaris en lugar de Unity Catalog |
+| [../poc-tableflow-lake-polaris/README.md](../poc-tableflow-lake-polaris/README.md) | Segunda POC, separada: Tableflow en Iceberg y Apache Polaris. La corrida de diciembre de 2026 se desarmó; el catálogo no se publicó |
 | [manual-consolas.md](manual-consolas.md) | Los mismos pasos desde el portal de Azure y la consola de Confluent |
 | [azure/desplegar.sh](azure/desplegar.sh) | Crea el ADLS Gen2 en la suscripción personal e imprime los datos para Confluent |
 | [azure/databricks.sh](azure/databricks.sh) | Crea el workspace Premium, el Access Connector y el external location de solo lectura |
 | [azure/desaprovisionar.sh](azure/desaprovisionar.sh) | Borra la tabla, el external location, la credencial, el resource group y el service principal de Confluent |
-| [confluent/desplegar.sh](confluent/desplegar.sh) | Crea la provider integration, Datagen y Tableflow, e imprime el Application ID y el table location |
+| [confluent/desplegar.sh](confluent/desplegar.sh) | Crea la provider integration, Datagen (queda en pausa) y Tableflow, e imprime el Application ID y el table location |
 | [confluent/desaprovisionar.sh](confluent/desaprovisionar.sh) | Borra el conector, Tableflow, los tópicos, los subjects de la demo y la provider integration |
 | [diagramas/arquitectura-tableflow-lake.drawio](diagramas/arquitectura-tableflow-lake.drawio) | Dos láminas: el camino Delta que cierra, y el lugar de Polaris |
-| [diagramas/demo-publica-eastus2.drawio](diagramas/demo-publica-eastus2.drawio) | Dos láminas de la demo pública: el alto nivel que cerró el SELECT, y el detalle de lo que se creó |
+| [diagramas/demo-publica-eastus2.drawio](diagramas/demo-publica-eastus2.drawio) | Camino completo de la demo pública: Confluent, Entra ID, ADLS y Databricks, con los iconos de cada tecnología |
 | [diagramas/privado-databricks-polaris.drawio](diagramas/privado-databricks-polaris.drawio) | Logos y flujos en red privada: Tableflow vive en Confluent Cloud y escribe dos caminos en el ADLS de la suscripción Azure de shcl: Delta lo lee Databricks con Unity Catalog, e Iceberg lo publican Polaris y Gravitino para Trino, Spark y Snowflake |
 | [diagramas/caminos-topico-rdv.drawio](diagramas/caminos-topico-rdv.drawio) | Cinco láminas: el mapa y el detalle de cada camino |
 

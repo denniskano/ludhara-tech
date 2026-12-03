@@ -1,0 +1,50 @@
+# Polaris local para esta POC. El metastore es el de memoria de la imagen:
+# al bajar el contenedor se pierden el catálogo y el principal.
+# El catálogo de prueba usa el disco del contenedor. El de la POC, ADLS,
+# solo se crea cuando azure/salidas.env ya existe.
+services:
+  polaris:
+    image: apache/polaris:1.9.0
+    ports:
+      - "8181:8181"
+      - "8182:8182"
+    environment:
+      POLARIS_BOOTSTRAP_CREDENTIALS: "POLARIS,root,${POLARIS_ROOT_SECRET}"
+      polaris.realm-context.realms: POLARIS
+      quarkus.otel.sdk.disabled: "true"
+      polaris.features."ALLOW_INSECURE_STORAGE_TYPES": "true"
+      polaris.features."SUPPORTED_CATALOG_STORAGE_TYPES": "[\"FILE\",\"S3\",\"GCS\",\"AZURE\"]"
+      polaris.readiness.ignore-severe-issues: "true"
+      QUARKUS_HTTP_CORS_ENABLED: "true"
+      QUARKUS_HTTP_CORS_ORIGINS: "http://localhost:8080,http://127.0.0.1:8080"
+      QUARKUS_HTTP_CORS_METHODS: "GET,POST,PUT,DELETE,PATCH,OPTIONS"
+      QUARKUS_HTTP_CORS_HEADERS: "Content-Type,Authorization,Polaris-Realm,X-Request-ID"
+      QUARKUS_HTTP_CORS_EXPOSED_HEADERS: "*"
+      QUARKUS_HTTP_CORS_ACCESS_CONTROL_ALLOW_CREDENTIALS: "true"
+      QUARKUS_HTTP_CORS_ACCESS_CONTROL_MAX_AGE: "PT10M"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8182/q/health"]
+      interval: 2s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+
+  # Apache todavía no publica apache/polaris-console. Esta imagen se
+  # construye desde el código de la consola. El navegador llama a
+  # localhost:8181, no al nombre del contenedor.
+  console:
+    build:
+      context: https://github.com/apache/polaris-tools.git#main:console
+      dockerfile: docker/Dockerfile
+    image: tableflow-polaris-console:local
+    ports:
+      - "8080:8080"
+    environment:
+      VITE_POLARIS_API_URL: http://localhost:8181
+      VITE_POLARIS_REALM: POLARIS
+      VITE_POLARIS_PRINCIPAL_SCOPE: PRINCIPAL_ROLE:ALL
+      VITE_OAUTH_TOKEN_URL: http://localhost:8181/api/catalog/v1/oauth/tokens
+      VITE_POLARIS_REALM_HEADER_NAME: Polaris-Realm
+    depends_on:
+      polaris:
+        condition: service_healthy

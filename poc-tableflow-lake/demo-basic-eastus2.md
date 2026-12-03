@@ -57,12 +57,12 @@ El script de Azure crea el service principal y asigna **Reader** y **Storage Blo
 Eso deja:
 
 - Tópico `rdv-demo-transactions`, 1 partición, `cleanup.policy=delete`. No registres el esquema a mano.
-- Conector `datagen-rdv-demo`, quickstart **TRANSACTIONS**, salida **AVRO**, `schema.keyfield=transaction_id`, `tasks.max=1`, `max.interval=5000`. No rellena `schema.string`: las dos opciones se excluyen. El script crea una API key de Kafka para el conector.
+- Conector `datagen-rdv-demo`, quickstart **TRANSACTIONS**, salida **AVRO**, `schema.keyfield=transaction_id`, `tasks.max=1`, `max.interval=5000`. No rellena `schema.string`: las dos opciones se excluyen. El script crea una API key de Kafka para el conector. Corre solo hasta que aparece el subject del value y queda en **pausa**.
 - Tableflow en **Delta** contra la cuenta y el container de `azure/salidas.env`, con columnas `PORTABLE` (`cflt_metadata_topic`, `cflt_metadata_partition`, `cflt_metadata_offset`, `cflt_metadata_timestamp`) y errores en modo `LOG` hacia `rdv-demo-tableflow-dlq`. `retention_ms` son 7 días de snapshots, no borra filas.
 
 El conector publica el value `datagen.example.transactions`. El key es `transaction_id` (`long`). El value sigue trayendo ese campo, más `card_id` (`long`), `user_id` (`string`), `purchase_id` (`long`) y `store_id` (`int`). No hay timestamp de negocio.
 
-El script espera solo el subject `rdv-demo-transactions-value` antes de habilitar Tableflow (cada 10 segundos, hasta 4 minutos) y después el table location (cada 20 segundos, hasta 2 minutos). Al terminar imprime el **table location**. Tableflow elige la carpeta. En esta corrida quedó así, con dos segmentos delante de la organización:
+El script espera el subject `rdv-demo-transactions-value` (cada 10 segundos, hasta 4 minutos), pausa Datagen y después habilita Tableflow. El table location lo espera cada 20 segundos, hasta 2 minutos. Al terminar imprime el **table location**. Tableflow elige la carpeta. En esta corrida quedó así, con dos segmentos delante de la organización:
 
 ```text
 abfss://rdv-demo@<cuenta>.dfs.core.windows.net/<segmento>/<segmento>/<org>/<env>/<lkc>/v1/<uuid>
@@ -70,9 +70,15 @@ abfss://rdv-demo@<cuenta>.dfs.core.windows.net/<segmento>/<segmento>/<org>/<env>
 
 Esa ruta, completa, es el `LOCATION` de Databricks. La raíz del container no sirve.
 
-## 4. Parar Datagen
+## 4. Reanudar Datagen
 
-`max.interval=5000` es el hueco máximo entre mensajes, no el ritmo. El conector puede publicar más seguido. Cuando el script imprime el table location, Datagen ya lleva un rato publicando: espera **1 minuto** y pausa. Si el subject tardó en aparecer, ya hay decenas de mensajes y puedes pausar enseguida.
+`--cerrar` lo deja en pausa en cuanto el subject del value existe. Para publicar más mensajes:
+
+```bash
+./confluent/desplegar.sh --reanudar
+```
+
+`max.interval=5000` es el hueco máximo entre mensajes, no el ritmo. Cuando haya unas decenas, vuelve a pausar:
 
 ```bash
 ./confluent/desplegar.sh --pausar
@@ -176,7 +182,7 @@ Al desaprovisionar, `./confluent/desaprovisionar.sh` borra `tableflow-rdv-uc` y 
    ./azure/databricks.sh
    ```
 
-6. Crea el tópico, arranca Datagen, habilita Tableflow e imprime el table location. El script espera solo: hasta **4 minutos** por el subject y hasta **2 minutos** por la ruta. No lo interrumpas.
+6. Crea el tópico, arranca Datagen solo hasta registrar el subject, lo pausa, habilita Tableflow e imprime el table location. El script espera solo: hasta **4 minutos** por el subject y hasta **2 minutos** por la ruta. No lo interrumpas.
 
    ```bash
    ./confluent/desplegar.sh --cerrar
@@ -189,9 +195,10 @@ Al desaprovisionar, `./confluent/desaprovisionar.sh` borra `tableflow-rdv-uc` y 
    ./confluent/desplegar.sh --catalogo
    ```
 
-8. Pausa Datagen. Espera **1 minuto** después de ver el table location. Si el paso 6 ya se quedó esperando el subject, pausa enseguida.
+8. Si quieres más filas antes de mirar el lake, reanuda Datagen y vuelve a pausarlo cuando haya unas decenas. Si el subject del paso 6 ya dejó mensajes, pasa al paso 9.
 
    ```bash
+   ./confluent/desplegar.sh --reanudar
    ./confluent/desplegar.sh --pausar
    ```
 

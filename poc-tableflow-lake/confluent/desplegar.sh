@@ -12,10 +12,14 @@
 #   ./desplegar.sh --cerrar
 #       Cuando los roles de Azure ya están asignados (espera unos 3 minutos):
 #       tópico, Datagen quickstart TRANSACTIONS y Tableflow en Delta.
+#       Datagen corre solo hasta registrar el subject del value y queda en pausa.
 #       Imprime el table location para Databricks.
 #
+#   ./desplegar.sh --reanudar
+#       Pone Datagen en marcha. Úsalo cuando quieras publicar mensajes.
+#
 #   ./desplegar.sh --pausar
-#       Pausa Datagen cuando el tópico ya tiene unas decenas de mensajes.
+#       Vuelve a pausar Datagen cuando el tópico ya tiene unas decenas de mensajes.
 #
 #   ./desplegar.sh --catalogo
 #       Publica los tópicos Delta en Unity Catalog. Antes tiene que haber
@@ -41,13 +45,14 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --cerrar) MODO="cerrar"; shift ;;
     --pausar) MODO="pausar"; shift ;;
+    --reanudar) MODO="reanudar"; shift ;;
     --catalogo) MODO="catalogo"; shift ;;
     --integration-id)
       INTEGRATION_ID_ARG="${2:-}"
       shift 2
       ;;
     *)
-      echo "Uso: $0 [--cerrar | --pausar | --catalogo] [--integration-id <cspi-...>]" >&2
+      echo "Uso: $0 [--cerrar | --pausar | --reanudar | --catalogo] [--integration-id <cspi-...>]" >&2
       exit 1
       ;;
   esac
@@ -311,6 +316,13 @@ cerrar() {
     exit 1
   fi
 
+  echo "Pausando Datagen. El subject ya está registrado."
+  if ! confluent connect cluster pause "$CONNECTOR_ID" --cluster "$CLUSTER" --environment "$ENV"; then
+    echo "No pude pausarlo. Si no está en pausa: $ROOT/desplegar.sh --pausar" >&2
+  else
+    echo "Conector $CONNECTOR_ID en pausa."
+  fi
+
   json="$(tableflow_json)"
   if [[ -z "$json" ]]; then
     echo "Habilitando Tableflow en Delta..."
@@ -355,7 +367,9 @@ cerrar() {
     echo "  confluent tableflow topic describe $TOPIC --cluster $CLUSTER --environment $ENV"
   fi
   echo
-  echo "Cuando haya unas decenas de mensajes, pausa Datagen:"
+  echo "Datagen quedó en pausa. Para publicar mensajes:"
+  echo "  $ROOT/desplegar.sh --reanudar"
+  echo "Cuando haya unas decenas, vuelve a pausar:"
   echo "  $ROOT/desplegar.sh --pausar"
   echo
   if ! publicar_catalogo 0; then
@@ -429,9 +443,24 @@ pausar() {
   echo "Conector $CONNECTOR_ID en pausa."
 }
 
+reanudar() {
+  if [[ -z "$CONNECTOR_ID" ]]; then
+    CONNECTOR_ID="$(buscar_conector || true)"
+  fi
+  if [[ -z "$CONNECTOR_ID" ]]; then
+    echo "No encontré el conector $CONNECTOR_NAME." >&2
+    exit 1
+  fi
+  confluent connect cluster resume "$CONNECTOR_ID" --cluster "$CLUSTER" --environment "$ENV"
+  echo "Conector $CONNECTOR_ID en marcha."
+  echo "Cuando haya unas decenas de mensajes:"
+  echo "  $ROOT/desplegar.sh --pausar"
+}
+
 case "$MODO" in
   abrir) abrir ;;
   cerrar) cerrar ;;
   pausar) pausar ;;
+  reanudar) reanudar ;;
   catalogo) publicar_catalogo 1 ;;
 esac

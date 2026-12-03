@@ -216,13 +216,20 @@ preparar_catalogo() {
   sp_name="tableflow-rdv-sp"
 
   if [[ -n "$metastore" ]]; then
-    echo "Activando External data access..."
-    pedir PATCH "/api/2.1/unity-catalog/metastores/${metastore}" '{"external_access_enabled":true}'
-    if [[ "$code" != "200" ]]; then
-      echo "No se pudo activar External data access (HTTP $code)." >&2
-      cat "$tmp" >&2
-      rm -f "$tmp"
-      return 1
+    pedir GET "/api/2.1/unity-catalog/metastores/${metastore}"
+    local externo
+    externo="$(jq -r '.external_access_enabled // false' "$tmp")"
+    if [[ "$externo" == "true" ]]; then
+      echo "External data access ya está activo."
+    else
+      echo "Activando External data access..."
+      pedir PATCH "/api/2.1/unity-catalog/metastores/${metastore}" '{"external_access_enabled":true}'
+      if [[ "$code" != "200" ]]; then
+        echo "No se pudo activar External data access (HTTP $code). El usuario no es admin del metastore. Sigue el alta del principal." >&2
+        cat "$tmp" >&2
+      else
+        echo "External data access activo."
+      fi
     fi
   fi
 
@@ -247,6 +254,15 @@ preparar_catalogo() {
 
   if [[ -z "$sp_id" || -z "$app_id" ]]; then
     echo "El service principal no trajo id." >&2
+    rm -f "$tmp"
+    return 1
+  fi
+
+  pedir PATCH "/api/2.0/preview/scim/v2/ServicePrincipals/${sp_id}" \
+    '{"schemas":["urn:ietf:params:scim:api:messages:2.0:PatchOp"],"Operations":[{"op":"add","path":"entitlements","value":[{"value":"workspace-access"},{"value":"databricks-sql-access"}]}]}'
+  if [[ "$code" != "200" ]]; then
+    echo "No se pudo dar acceso al workspace al service principal (HTTP $code)." >&2
+    cat "$tmp" >&2
     rm -f "$tmp"
     return 1
   fi

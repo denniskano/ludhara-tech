@@ -1,0 +1,110 @@
+<mxfile host="app.diagrams.net" agent="Cursor" version="22.1.11" adaptiveColors="none">
+  <diagram id="polaris-eastus2" name="Iceberg y Polaris, corrida del 2 dic 2026">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1100" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="Lo que se quiso hacer: Tableflow escribe Iceberg y Polaris publica la tabla" style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=20;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="24" y="16" width="1500" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Databricks lee la metadata en Polaris y los Parquet en ADLS. Cluster Basic público lkc-2ryr1m, eastus2. Corrida del 2 de diciembre de 2026, ya desarmada. El cluster y la POC Delta no se tocaron." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#1A1A1A;" vertex="1" parent="1">
+          <mxGeometry x="24" y="48" width="1580" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="h1" value="Esta máquina" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0F6B4C;strokeColor=#0F6B4C;fontColor=#ffffff;fontStyle=1;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="24" y="88" width="480" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="b1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F3FAF7;strokeColor=#B7D8C9;" vertex="1" parent="1">
+          <mxGeometry x="24" y="120" width="480" height="430" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1" value="Apache Polaris 1.9.0 en Docker&#10;API en el puerto 8181. Metastore en memoria." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0F6B4C;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="44" y="144" width="440" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2" value="Consola en http://localhost:8080&#10;Es una aplicación aparte. El servidor no tiene UI." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0F6B4C;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="44" y="224" width="440" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3" value="Catálogo tableflow_polaris&#10;Ubicación abfss://rdv-polaris@sttfpolb4f55447.dfs.core.windows.net/&#10;Principal tableflow_writer, scope PRINCIPAL_ROLE:tableflow_writer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0F6B4C;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="44" y="304" width="440" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="p4" value="Túnel Cloudflare sin cuenta&#10;https://&lt;nombre&gt;.trycloudflare.com/api/catalog&#10;La URL cambiaba en cada arranque." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0F6B4C;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="44" y="398" width="440" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="ok1" value="Esto llegó a correr." style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#0B3D2E;" vertex="1" parent="1">
+          <mxGeometry x="44" y="490" width="440" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="h2" value="Confluent Cloud · Basic público · eastus2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#3D2E7C;strokeColor=#3D2E7C;fontColor=#ffffff;fontStyle=1;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="88" width="520" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="b2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F5FC;strokeColor=#C9C0E6;" vertex="1" parent="1">
+          <mxGeometry x="540" y="120" width="520" height="430" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1" value="Environment env-3r253o&#10;Cluster lkc-2ryr1m. No se borra: es el de la POC Delta." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3D2E7C;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="560" y="144" width="480" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="Tópico rdv-polaris-transactions&#10;Datagen datagen-polaris-demo, TRANSACTIONS, AVRO. Quedó en pausa.&#10;DLQ rdv-polaris-tableflow-dlq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3D2E7C;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="560" y="224" width="480" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" value="Tableflow en Iceberg, BYOS&#10;Provider integration tableflow-polaris-demo&#10;El table location llegó a imprimirse." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3D2E7C;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="560" y="318" width="480" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4" value="Catalog integration tableflow-polaris&#10;Tipo snowflake en el CLI. No se creó." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDECEC;strokeColor=#8E1B2C;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;spacingRight=8;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="412" width="480" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="ok2" value="Los archivos sí se escribieron. La metadata no salió de Confluent." style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#2A1F5C;" vertex="1" parent="1">
+          <mxGeometry x="560" y="490" width="480" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="h3" value="Azure · suscripción personal · eastus2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0078D4;strokeColor=#0078D4;fontColor=#ffffff;fontStyle=1;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="1096" y="88" width="540" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="b3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F3F8FD;strokeColor=#C5D8F0;" vertex="1" parent="1">
+          <mxGeometry x="1096" y="120" width="540" height="430" as="geometry"/>
+        </mxCell>
+        <mxCell id="a1" value="Resource group rg-tableflow-polaris-demo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0078D4;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1116" y="144" width="500" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="ADLS Gen2 sttfpolb4f55447&#10;HNS, red pública, Standard_LRS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0078D4;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1116" y="208" width="500" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" value="Container rdv-polaris&#10;Tableflow escribió aquí el Iceberg del tópico." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0078D4;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1116" y="288" width="500" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="a4" value="Service principal de tableflow-polaris-demo&#10;Reader y Storage Blob Data Contributor sobre la cuenta." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0078D4;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1116" y="368" width="500" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="ok3" value="Esto llegó a existir. Ya está borrado." style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#0B4F8A;" vertex="1" parent="1">
+          <mxGeometry x="1116" y="490" width="500" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="eFiles" value="Escritura de archivos. Ocurrió." style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#0B3D2E;strokeWidth=2;fontSize=13;fontColor=#1A1A1A;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c3" target="a3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="eMeta" value="Publicación de metadata. No ocurrió." style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#8E1B2C;strokeWidth=2;fontSize=13;fontColor=#1A1A1A;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c4" target="p4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="554"/>
+              <mxPoint x="264" y="554"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="dbx" value="Databricks. Lakehouse Federation iba a registrar Polaris como catálogo Iceberg extranjero. El SQL warehouse lee el snapshot en Polaris y abre los Parquet en ADLS con una credencial propia del workspace. Este paso no se probó: la metadata nunca llegó a Polaris, y localhost no es alcanzable desde Databricks." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E8;strokeColor=#8A5A00;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=12;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="24" y="560" width="1612" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="whyh" value="Por qué no se llegó" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C4314B;strokeColor=#C4314B;fontColor=#ffffff;fontStyle=1;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="24" y="652" width="1612" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="whyb" value="1. La API respondió 400: el host debe terminar en .snowflakecomputing.com e incluir el subdominio de la cuenta. El túnel trycloudflare.com no cumple eso. Esa frase salió de la API. La guía de Confluent y el ejemplo del CLI piden https://&lt;cuenta&gt;.snowflakecomputing.com. El CLI solo ofrece los tipos aws, snowflake, unity y biglake.&#10;&#10;2. La cuenta personal de Snowflake era un trial nuevo. En + Account solo aparece Create Organization Account. Snowflake no deja crear el primer Open Catalog de una organización que nunca tuvo uno. El upgrade a pago y la cuenta de organización no activan esa opción.&#10;&#10;3. El storage en Azure no causó el 400. La guía de esa integración está escrita para un bucket de Amazon S3, no para ADLS." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FDECEC;strokeColor=#E7B7C0;fontColor=#1A1A1A;fontSize=14;align=left;spacingLeft=12;spacingRight=12;spacingTop=8;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="24" y="684" width="1612" height="168" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="foot" value="Después de dejar esto escrito se borraron el conector, Tableflow, los tópicos, los subjects, la provider integration, la API key de Kafka, el resource group, el service principal, los contenedores, el túnel y polaris.env. La catalog integration no había llegado a existir." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#1A1A1A;" vertex="1" parent="1">
+          <mxGeometry x="24" y="868" width="1612" height="44" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
