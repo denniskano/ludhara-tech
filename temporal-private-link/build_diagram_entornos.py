@@ -59,7 +59,7 @@ def build() -> Diagram:
         16, 74, 2300, 24, size=11, color=AMBER,
     )
 
-    bank = d.group("BCP · Azure eastus2", WRAP_X, WRAP_Y, WRAP_W, CARD_Y + CARD_H + 12, AZ_BLUE, "#F5F9FD")
+    bank = d.group("BCP · Azure eastus2 · desarrollo en DTI - INF - INFR Servicios Compartidos", WRAP_X, WRAP_Y, WRAP_W, CARD_Y + CARD_H + 12, AZ_BLUE, "#F5F9FD")
     d.icon("subscription", 8, 6, 26, bank)
     d.text(
         "Los AKS y los Private Endpoints están en eastus2. El alias del Private Link Service es el de la región "
@@ -95,26 +95,31 @@ def build() -> Diagram:
 def _environment(d, parent, x, y, stroke, fill, title, env, ip, rule, foot) -> tuple[str, str, str]:
     card = d.group(title, x, y, CARD_W, CARD_H, stroke, fill, parent)
     d.icon("vnet", 8, 6, 26, card)
-    d.text(
-        "VNet del entorno en eastus2. Sin ruta hacia la subnet del Private Endpoint de otro entorno.",
-        14, 40, 742, 28, card, size=10, color="#555555",
-    )
+    if env == "dev":
+        intro = "vneteu2infrd01 · RG RSGREU2INFRF01 · eastus2. Sin ruta hacia la subnet de otro entorno."
+        subnet_name = "sneteu2pevetmpcd01 · 10.192.83.48/28"
+        ip_line = "IP: la asigna Azure en 10.192.83.52–10.192.83.62 · TCP 7233"
+    else:
+        intro = "VNet del entorno en eastus2. Sin ruta hacia la subnet del Private Endpoint de otro entorno."
+        subnet_name = "snet-privatelink"
+        ip_line = f"IP de ejemplo {ip} · TCP 7233"
+    d.text(intro, 14, 40, 742, 28, card, size=10, color="#555555")
     aks_a = aks_box(
         d, card, 14, 74, 364, 124, f"AKS APOQ · espacio propio",
-        (f"eastus2 · entorno {env}", f"apoq-{env}.&lt;account-id&gt;.tmprl.cloud:7233", "mTLS o API key de este namespace"),
+        (f"eastus2 · entorno {env}", f"apoq-{env}.1cf17.tmprl.cloud:7233", "mTLS o API key de este namespace"),
         stroke,
     )
     aks_b = aks_box(
         d, card, 392, 74, 364, 124, f"AKS NREM · espacio propio",
-        (f"eastus2 · entorno {env}", f"nrem-{env}.&lt;account-id&gt;.tmprl.cloud:7233", "mTLS o API key de este namespace"),
+        (f"eastus2 · entorno {env}", f"nrem-{env}.1cf17.tmprl.cloud:7233", "mTLS o API key de este namespace"),
         stroke,
     )
-    subnet = d.group("snet-privatelink", 14, 214, 742, 300, stroke, "#FFFFFF", card, dashed=True)
+    subnet = d.group(subnet_name, 14, 214, 742, 300, stroke, "#FFFFFF", card, dashed=True)
     d.icon("subnet", 8, 6, 24, subnet)
     pe = d.box(
         html(
             f"pe-temporal-{env}",
-            f"IP de ejemplo {ip} · TCP 7233",
+            ip_line,
             "Alias: pl-…centralus.azure.privatelinkservice",
             "Región de la regla: azure-centralus",
             "El endpoint se crea en eastus2",
@@ -161,12 +166,12 @@ def _production(d, parent, x, y) -> tuple[str, str, str]:
     )
     aks_a = aks_box(
         d, card, 14, 74, 364, 124, "AKS APOQ · espacio propio",
-        ("eastus2 · producción", "apoq-prod.&lt;account-id&gt;.tmprl.cloud:7233", "El target no cambia en el failover"),
+        ("eastus2 · producción", "apoq-prod.1cf17.tmprl.cloud:7233", "El target no cambia en el failover"),
         STEEL,
     )
     aks_b = aks_box(
         d, card, 392, 74, 364, 124, "AKS NREM · espacio propio",
-        ("eastus2 · producción", "nrem-prod.&lt;account-id&gt;.tmprl.cloud:7233", "El target no cambia en el failover"),
+        ("eastus2 · producción", "nrem-prod.1cf17.tmprl.cloud:7233", "El target no cambia en el failover"),
         STEEL,
     )
     subnet = d.group("snet-privatelink", 14, 214, 742, 300, STEEL, "#FFFFFF", card, dashed=True)
@@ -232,10 +237,10 @@ def _dns(d: Diagram) -> None:
     )
     d.box(
         html(
-            "&lt;account-id&gt;.tmprl.cloud",
+            "1cf17.tmprl.cloud",
             "VNet link: solo desarrollo y certificación. registration-enabled = false.",
-            "A  apoq-dev   →  10.8.0.4",
-            "A  nrem-dev   →  10.8.0.4",
+            "A  apoq-dev   →  IP del PE de desarrollo",
+            "A  nrem-dev   →  la misma IP, en 10.192.83.48/28",
             "A  apoq-cert  →  10.16.0.4",
             "A  nrem-cert  →  10.16.0.4",
             "Sin registros de los namespaces prod.",
@@ -249,7 +254,7 @@ def _dns(d: Diagram) -> None:
             "VNet link: solo producción.",
             "A del apex → 10.24.0.4 (PE de centralus).",
             "La guía pide sobreescribir este nombre,",
-            "no &lt;account-id&gt;.tmprl.cloud.",
+            "no 1cf17.tmprl.cloud.",
             "Cubre la región activa.",
         ),
         796, 78, 760, 230, zone, STEEL, pad=46,
@@ -278,12 +283,12 @@ def _account(d: Diagram) -> None:
         14, 40, 1160, 40, panel, size=11, color="#333333",
     )
     rows = [
-        (GREEN, GREEN_FILL, "apoq-dev.&lt;account-id&gt;", "CR-DEV", "Solo el PE de desarrollo"),
-        (GREEN, GREEN_FILL, "nrem-dev.&lt;account-id&gt;", "CR-DEV", "Comparte el PE con APOQ. Aislado por credencial y permisos"),
-        (AMBER, AMBER_FILL, "apoq-cert.&lt;account-id&gt;", "CR-CERT", "Solo el PE de certificación"),
-        (AMBER, AMBER_FILL, "nrem-cert.&lt;account-id&gt;", "CR-CERT", "Comparte el PE con APOQ en cert"),
-        (STEEL, STEEL_FILL, "apoq-prod.&lt;account-id&gt;", "CR-PROD-CUS + CR-PROD-AUE", "Primaria centralus, réplica australiaeast"),
-        (STEEL, STEEL_FILL, "nrem-prod.&lt;account-id&gt;", "CR-PROD-CUS + CR-PROD-AUE", "Las dos reglas. Ninguna regla de dev o cert"),
+        (GREEN, GREEN_FILL, "apoq-dev.1cf17", "CR-DEV", "Solo el PE de desarrollo"),
+        (GREEN, GREEN_FILL, "nrem-dev.1cf17", "CR-DEV", "Comparte el PE con APOQ. Aislado por credencial y permisos"),
+        (AMBER, AMBER_FILL, "apoq-cert.1cf17", "CR-CERT", "Solo el PE de certificación"),
+        (AMBER, AMBER_FILL, "nrem-cert.1cf17", "CR-CERT", "Comparte el PE con APOQ en cert"),
+        (STEEL, STEEL_FILL, "apoq-prod.1cf17", "CR-PROD-CUS + CR-PROD-AUE", "Primaria centralus, réplica australiaeast"),
+        (STEEL, STEEL_FILL, "nrem-prod.1cf17", "CR-PROD-CUS + CR-PROD-AUE", "Las dos reglas. Ninguna regla de dev o cert"),
     ]
     y = 90
     for stroke, fill, name, rules, note in rows:
@@ -306,7 +311,7 @@ def _prod_steps(d: Diagram) -> None:
         "Crear pe-temporal-prod-centralus con el alias de azure-centralus. Copiar su resource ID y su IP privada.",
         "Crear la regla CR-PROD-CUS dentro de las 24 h: temporal cloud connectivity private create --azure-pe-resource-id <id del PE> --region azure-centralus.",
         "Crear pe-temporal-prod-aue en la misma subnet, con el alias de azure-australiaeast. El PE sigue en eastus2; el alias es el de la réplica.",
-        "Crear CR-PROD-AUE con el resource ID de ese segundo PE y --region azure-australiaeast. Adjuntar las dos reglas a apoq-prod.<account-id> y a nrem-prod.<account-id>.",
+        "Crear CR-PROD-AUE con el resource ID de ese segundo PE y --region azure-australiaeast. Adjuntar las dos reglas a apoq-prod.1cf17 y a nrem-prod.1cf17.",
         "DNS: zonas azure-centralus.region.tmprl.cloud → 10.24.0.4 y azure-australiaeast.region.tmprl.cloud → 10.24.0.5. VNet link solo a prod. No crear un A de apoq-prod ni nrem-prod en la zona de la cuenta.",
         "Corte desde internet: adjuntar también la regla pública (máximo una), mover los workers y después detach. Probar el failover: el target del worker no cambia; la resolución pasa de un hostname regional al otro.",
     ]

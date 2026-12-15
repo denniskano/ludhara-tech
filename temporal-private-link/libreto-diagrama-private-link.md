@@ -28,13 +28,13 @@ Un aviso antes de empezar: Temporal Cloud en Azure está en pre-release, solo po
 
 ## 3. Lado Azure: dónde viven los workers (1 min 30 s)
 
-**Señalar:** recuadro azul "Azure — suscripción BCP", luego la VNet de aplicaciones (spoke).
+**Señalar:** recuadro azul "Azure — DTI - INF - INFR Servicios Compartidos · desarrollo · eastus2", luego la VNet de aplicaciones (spoke).
 
-"A la izquierda está nuestra suscripción de Azure. En la VNet de aplicaciones corren los workers de APOQ y NREM en AKS, con el SDK de Temporal en Java, autenticados con mTLS o API key. También están los clients que inician workflows y una VM o pod de prueba para validar la conexión."
+"A la izquierda está la suscripción DTI - INF - INFR Servicios Compartidos, ambiente de desarrollo, en eastus2. En la VNet de aplicaciones corren los workers de APOQ y NREM en AKS, con el SDK de Temporal en Java, autenticados con mTLS o API key. También están los clients que inician workflows y una VM o pod de prueba para validar la conexión."
 
-**Señalar:** VNet del Private Endpoint (hub), caja del Private Endpoint.
+**Señalar:** VNet `vneteu2infrd01`, caja del Private Endpoint.
 
-"En la VNet hub, dentro de una subnet dedicada, está el Private Endpoint. Tiene una IP privada, en el ejemplo 10.1.2.3, y apunta por alias al Private Link Service de Temporal. Nace en estado Pending y pasa a Approved cuando Temporal lo aprueba.
+"El Private Endpoint va en `vneteu2infrd01`, resource group `RSGREU2INFRF01`, subnet `sneteu2pevetmpcd01`, prefijo `10.192.83.48/28`. Azure le asigna una IP entre `10.192.83.52` y `10.192.83.62`. Apunta por alias al Private Link Service de Temporal en centralus. Nace en estado Pending y pasa a Approved cuando Temporal lo aprueba.
 
 El NSG debe permitir el puerto 7233 desde las VNets de los workers."
 
@@ -48,9 +48,9 @@ El NSG debe permitir el puerto 7233 desde las VNets de los workers."
 
 **Señalar:** recuadro "Private DNS zone" y la flecha punteada que baja desde la VNet de aplicaciones.
 
-"Este es el punto que más falla en la práctica. Los workers se conectan a un hostname como `apoq.<account-id>.tmprl.cloud`. Si nadie lo cambia, ese nombre se resuelve con DNS público y el tráfico sale por internet, aunque el Private Endpoint exista.
+"Este es el punto que más falla en la práctica. Los workers se conectan a un hostname como `apoq.1cf17.tmprl.cloud`. Si nadie lo cambia, ese nombre se resuelve con DNS público y el tráfico sale por internet, aunque el Private Endpoint exista.
 
-Por eso creamos una Private DNS zone para `<account-id>.tmprl.cloud`, con un registro A por namespace que apunta a la IP del Private Endpoint. Y vinculamos esa zona a todas las VNets que tienen workers o clients, con registration desactivado."
+Por eso creamos una Private DNS zone para `1cf17.tmprl.cloud`, con un registro A por namespace que apunta a la IP del Private Endpoint de desarrollo, la que Azure asigne dentro de `10.192.83.48/28`. Y vinculamos esa zona a `vneteu2infrd01` y a toda VNet que tenga workers o clients, con registration desactivado."
 
 **Señalar:** texto "Alternativa sin DNS privado".
 

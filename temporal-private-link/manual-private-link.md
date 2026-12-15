@@ -1,6 +1,27 @@
 # Manual: Azure Private Link hacia Temporal Cloud (por namespace)
 
 Diagrama: [temporal-cloud-azure-private-link.drawio](temporal-cloud-azure-private-link.drawio)
+Diagrama por entorno: [temporal-cloud-azure-private-link-entornos.drawio](temporal-cloud-azure-private-link-entornos.drawio)
+
+## Red de desarrollo
+
+Estos son los datos actuales de Azure para el ambiente de desarrollo. La VNet está en eastus2. El Private Link Service de Temporal está en centralus: el alias es el de centralus, y el Private Endpoint se crea en esta VNet.
+
+| Dato | Valor |
+|---|---|
+| Suscripción | DTI - INF - INFR Servicios Compartidos |
+| ID de suscripción | `5666275e-b163-4b30-a831-76ec556e59ba` |
+| Ambiente | desarrollo |
+| Resource group de la VNet | `RSGREU2INFRF01` |
+| VNet | `vneteu2infrd01` |
+| Subnet | `sneteu2pevetmpcd01` |
+| Prefijo de la subnet | `10.192.83.48/28` |
+| Primera dirección del prefijo | `10.192.83.48` |
+| Máscara | `/28` |
+| Account ID de Temporal | `1cf17` |
+| Zona DNS privada | `1cf17.tmprl.cloud` |
+
+El `/28` va de `10.192.83.48` a `10.192.83.63`. Azure reserva la de red (`10.192.83.48`), la puerta de enlace (`10.192.83.49`), las dos de DNS (`10.192.83.50` y `10.192.83.51`) y la de broadcast (`10.192.83.63`). La IP del Private Endpoint la asigna Azure entre `10.192.83.52` y `10.192.83.62`. Esa IP es la que entra en los registros A. `10.192.83.48` es el inicio del prefijo, no la IP del endpoint.
 Libreto: [libreto-diagrama-private-link.md](libreto-diagrama-private-link.md)
 Fuente: Temporal Cloud on Azure Pre-Release Guide (6 de octubre de 2026) y [Quarkus Temporal](https://docs.quarkiverse.io/quarkus-temporal/dev/index.html).
 
@@ -29,7 +50,7 @@ Private Link **no cambia** workflows, activities ni task queues. Cambia **por d�
 - Permiso para crear Private Endpoints, Private DNS zones y NSG.
 - API key de Temporal Cloud con permiso para crear Connectivity Rules (solo se usa al crear; deshabilitarla después no tumba la regla).
 - CLI: `az`, `temporal cloud` (extensión pre-release). `tcld` **no** está soportado en Azure.
-- Del namespace: ID (`apoq.<account-id>`), endpoint gRPC (`<ns>.<account-id>.tmprl.cloud:7233` o el que muestre la consola, p. ej. `azure-centralus-prod.a7ux8.tmprl.cloud:7233`).
+- Del namespace: ID (`apoq.1cf17`), endpoint gRPC (`<ns>.1cf17.tmprl.cloud:7233` o el que muestre la consola, p. ej. `azure-centralus-prod.a7ux8.tmprl.cloud:7233`).
 
 Alias de Private Link Service (confirmar vigentes):
 
@@ -48,10 +69,14 @@ Los workers en AKS no “hablan Private Link”. Hablan un hostname. Azure debe 
 
 ### 1.1 Elegir la VNet del Private Endpoint
 
+En desarrollo la VNet ya existe: `vneteu2infrd01`, en el resource group `RSGREU2INFRF01`, suscripción `5666275e-b163-4b30-a831-76ec556e59ba`, región eastus2. La subnet del Private Endpoint es `sneteu2pevetmpcd01` (`10.192.83.48/28`).
+
+Si los workers están en otra VNet:
+
 - Misma VNet de AKS (más simple), o
 - VNet hub + peering / VPN / ExpressRoute hacia la VNet de AKS.
 
-Crear una subnet dedicada, por ejemplo `snet-privatelink`. El NSG debe **permitir TCP 7233** desde las VNets de workers y clients.
+El NSG de `sneteu2pevetmpcd01` debe **permitir TCP 7233** desde las VNets de workers y clients.
 
 ### 1.2 Crear el Private Endpoint
 
@@ -62,9 +87,9 @@ O CLI (nombre y RG de ejemplo):
 ```bash
 az network private-endpoint create \
   --name pe-temporal-centralus \
-  --resource-group <rg-red> \
-  --vnet-name <vnet-hub> \
-  --subnet snet-privatelink \
+  --resource-group RSGREU2INFRF01 \
+  --vnet-name vneteu2infrd01 \
+  --subnet sneteu2pevetmpcd01 \
   --private-connection-resource-id "" \
   --manual-request true \
   --connection-name pe-temporal-centralus-conn \
@@ -87,55 +112,55 @@ Si queda Rejected: pasó el plazo de 24 h sin Connectivity Rule, o el alias/regi
 ```bash
 az network private-endpoint show \
   --name pe-temporal-centralus \
-  --resource-group <rg-red> \
+  --resource-group RSGREU2INFRF01 \
   --query id -o tsv
 # /subscriptions/.../resourceGroups/.../providers/Microsoft.Network/privateEndpoints/pe-temporal-centralus
 
 az network private-endpoint show \
   --name pe-temporal-centralus \
-  --resource-group <rg-red> \
+  --resource-group RSGREU2INFRF01 \
   --query 'customDnsConfigs[0].ipAddresses[0]' -o tsv
-# 10.1.2.3
+# Una dirección entre 10.192.83.52 y 10.192.83.62
 ```
 
 Guardar ambos. La IP entra en DNS; el ID entra en la Connectivity Rule.
 
 ### 1.4 Private DNS (recomendado)
 
-Zona: `<account-id>.tmprl.cloud` (el account id de Temporal, no el de Azure).
+Zona: `1cf17.tmprl.cloud` (el account id de Temporal, no el de Azure).
 
 ```bash
 az network private-dns zone create \
   --resource-group <rg-dns> \
-  --name <account-id>.tmprl.cloud
+  --name 1cf17.tmprl.cloud
 
 az network private-dns record-set a add-record \
   --resource-group <rg-dns> \
-  --zone-name <account-id>.tmprl.cloud \
+  --zone-name 1cf17.tmprl.cloud \
   --record-set-name apoq \
-  --ipv4-address 10.1.2.3
+  --ipv4-address <ip-del-private-endpoint>
 
 az network private-dns link vnet create \
   --resource-group <rg-dns> \
-  --zone-name <account-id>.tmprl.cloud \
+  --zone-name 1cf17.tmprl.cloud \
   --name link-aks \
-  --virtual-network <vnet-aks-id> \
+  --virtual-network /subscriptions/5666275e-b163-4b30-a831-76ec556e59ba/resourceGroups/RSGREU2INFRF01/providers/Microsoft.Network/virtualNetworks/vneteu2infrd01 \
   --registration-enabled false
 ```
 
-Un registro A **por namespace**. Vincular la zona a **toda** VNet con workers o starters (AKS spoke y, si aplica, hub). `registration-enabled=false`.
+Un registro A **por namespace**, con la IP que Azure asignó al Private Endpoint. En desarrollo esa IP está en `10.192.83.48/28`. Vincular la zona a `vneteu2infrd01` y a **toda** VNet con workers o starters. `registration-enabled=false`.
 
 Desde un pod en AKS:
 
 ```bash
 kubectl run netcheck --rm -it --restart=Never --image=busybox -- \
-  nslookup apoq.<account-id>.tmprl.cloud
-# Debe devolver 10.1.2.3, no una IP pública
+  nslookup apoq.1cf17.tmprl.cloud
+# Debe devolver la IP del Private Endpoint, dentro de 10.192.83.48/28, no una IP pública
 ```
 
 Sin esta zona, el hostname resuelve por DNS público y el tráfico **sale a internet**, aunque el PE exista.
 
-HA multi-región (aún no en Azure): Temporal recomienda sobreescribir `azure-<region>.region.tmprl.cloud`, no `<account-id>.tmprl.cloud`.
+HA multi-región (aún no en Azure): Temporal recomienda sobreescribir `azure-<region>.region.tmprl.cloud`, no `1cf17.tmprl.cloud`.
 
 ### 1.5 AKS: qué no hace falta
 
@@ -190,7 +215,7 @@ Sin attach, el namespace **sigue aceptando internet** (default).
 
 ```bash
 temporal cloud namespace connectivity attach \
-  --namespace apoq.<account-id> \
+  --namespace apoq.1cf17 \
   --connectivity-rule-id <azure-rule-id>
 ```
 
@@ -206,14 +231,14 @@ El namespace en la API **va sin** `.tmprl.cloud`.
 
 ```bash
 temporal cloud namespace connectivity attach \
-  --namespace apoq.<account-id> \
+  --namespace apoq.1cf17 \
   --connectivity-rule-id <azure-rule-id> \
   --connectivity-rule-id <public-rule-id>
 
-temporal cloud namespace connectivity list --namespace apoq.<account-id>
+temporal cloud namespace connectivity list --namespace apoq.1cf17
 
 temporal cloud namespace connectivity detach \
-  --namespace apoq.<account-id> \
+  --namespace apoq.1cf17 \
   --connectivity-rule-id <public-rule-id>
 ```
 
@@ -229,8 +254,8 @@ Desde un pod en la VNet (debe responder; si no hay workflows, lista vacía = éx
 
 ```bash
 temporal workflow list \
-  --address apoq.<account-id>.tmprl.cloud:7233 \
-  --namespace apoq.<account-id> \
+  --address apoq.1cf17.tmprl.cloud:7233 \
+  --namespace apoq.1cf17 \
   --api-key "$API_KEY"
 ```
 
@@ -240,25 +265,25 @@ Sin DNS privado (solo para diagnóstico):
 
 ```bash
 temporal workflow list \
-  --address 10.1.2.3:7233 \
-  --namespace apoq.<account-id> \
+  --address <ip-del-private-endpoint>:7233 \
+  --namespace apoq.1cf17 \
   --api-key "$API_KEY" \
-  --tls --tls-server-name apoq.<account-id>.tmprl.cloud
+  --tls --tls-server-name apoq.1cf17.tmprl.cloud
 ```
 
 ---
 
 ## Parte 3 — Microservicio Quarkus (`quarkus-temporal`)
 
-Con **DNS privado**, el pod resuelve `<ns>.<account-id>.tmprl.cloud` a `10.1.2.3`. El client no necesita saber que existe Private Link.
+Con **DNS privado**, el pod resuelve `<ns>.1cf17.tmprl.cloud` a la IP del Private Endpoint. En desarrollo esa IP queda en `10.192.83.48/28`. El client no necesita saber que existe Private Link.
 
 ### 3.1 Lo que ya debe existir (Cloud)
 
 API key ([documentación Quarkus](https://docs.quarkiverse.io/quarkus-temporal/dev/index.html)):
 
 ```properties
-quarkus.temporal.namespace=apoq.<account-id>
-quarkus.temporal.connection.target=apoq.<account-id>.tmprl.cloud:7233
+quarkus.temporal.namespace=apoq.1cf17
+quarkus.temporal.connection.target=apoq.1cf17.tmprl.cloud:7233
 quarkus.temporal.connection.api-key=${TEMPORAL_API_KEY}
 quarkus.temporal.connection.enable-https=true
 ```
@@ -268,8 +293,8 @@ Si Temporal Cloud Azure publica el endpoint regional (`azure-centralus-prod.xxxx
 mTLS:
 
 ```properties
-quarkus.temporal.namespace=apoq.<account-id>
-quarkus.temporal.connection.target=apoq.<account-id>.tmprl.cloud:7233
+quarkus.temporal.namespace=apoq.1cf17
+quarkus.temporal.connection.target=apoq.1cf17.tmprl.cloud:7233
 quarkus.temporal.connection.enable-https=true
 quarkus.temporal.connection.mtls.client-cert-path=/mnt/certs/temporal.pem
 quarkus.temporal.connection.mtls.client-key-path=/mnt/certs/temporal.key
@@ -289,7 +314,7 @@ La extensión Quarkus **no documenta** `tls-server-name` / SNI. El SDK / CLI de 
 
 1. **Preferible:** crear la Private DNS zone (parte 1.4) y no tocar el microservicio.
 2. Channel gRPC gestionado por Quarkus (`quarkus.grpc.clients` / mTLS) con override de autoridad, si el equipo ya lo usa.
-3. No apuntar `connection.target` a `10.1.2.3:7233` sin SNI: el handshake TLS falla o Temporal rechaza.
+3. No apuntar `connection.target` a la IP del Private Endpoint sin SNI: el handshake TLS falla o Temporal rechaza.
 
 No hace falta, por Private Link:
 

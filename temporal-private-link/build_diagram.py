@@ -166,14 +166,14 @@ def build() -> None:
            30, 46, 1500, 20, color="#8A5A12")
 
     # --- Azure: suscripción del Banco -------------------------------------------------------
-    az = d.group("Azure — suscripción BCP (región recomendada: la misma del namespace)", 30, 80, 930, 650, AZ_BLUE, "#F5F9FD")
+    az = d.group("Azure — DTI - INF - INFR Servicios Compartidos · desarrollo · eastus2", 30, 80, 930, 650, AZ_BLUE, "#F5F9FD")
     d.icon("subscription", 8, 6, 26, az)
 
     spoke = d.group("VNet de aplicaciones (spoke)", 20, 46, 420, 330, GREEN, GREEN_FILL, az)
     d.icon("vnet", 8, 6, 26, spoke)
     d.icon("aks", 20, 52, 32, spoke)
     workers = d.box(html("Workers AKS — APOQ / NREM", "Temporal SDK (Java) · mTLS o API key",
-                         "Endpoint: &lt;ns&gt;.&lt;account&gt;.tmprl.cloud:7233"), 12, 44, 396, 70, spoke, GREEN)
+                         "Endpoint: &lt;ns&gt;.1cf17.tmprl.cloud:7233"), 12, 44, 396, 70, spoke, GREEN)
     d.icon("java", 26, 140, 26, spoke)
     clients = d.box(html("Clients / starters", "Inician workflows, signals y queries"), 12, 128, 396, 52, spoke, GREEN)
     d.icon("vm", 22, 210, 30, spoke)
@@ -181,13 +181,13 @@ def build() -> None:
     d.text("Workers y Clients deben enrutar hacia la IP del Private Endpoint. Pueden estar en la misma VNet del "
            "PE o en otra VNet conectada por Peering, VPN o ExpressRoute.", 12, 262, 396, 56, spoke, size=10, color="#555555")
 
-    hub = d.group("VNet del Private Endpoint (hub)", 490, 46, 420, 330, STEEL, STEEL_FILL, az)
+    hub = d.group("vneteu2infrd01 · RG RSGREU2INFRF01", 490, 46, 420, 330, STEEL, STEEL_FILL, az)
     d.icon("vnet", 8, 6, 26, hub)
-    snet = d.group("snet-privatelink", 12, 40, 396, 200, STEEL, "#FFFFFF", hub, dashed=True)
+    snet = d.group("sneteu2pevetmpcd01 · 10.192.83.48/28", 12, 40, 396, 200, STEEL, "#FFFFFF", hub, dashed=True)
     d.icon("subnet", 8, 6, 24, snet)
     d.icon("pe", 18, 50, 34, snet)
     pe = d.box(html("Private Endpoint · pe-temporal-centralus",
-                    "IP privada: 10.1.2.3 (puerto 7233)",
+                    "IP: la asigna Azure en 10.192.83.52–62",
                     "Resource: alias del Private Link Service",
                     "pl-…centralus.azure.privatelinkservice",
                     "Estado: Pending → Approved"), 10, 36, 376, 100, snet, STEEL)
@@ -200,22 +200,22 @@ def build() -> None:
 
     dns = d.group("Private DNS zone", 20, 400, 890, 230, AMBER, AMBER_FILL, az)
     d.icon("dns", 8, 6, 26, dns)
-    zone = d.box(html("&lt;account-id&gt;.tmprl.cloud",
-                      "A  apoq.&lt;account-id&gt;  → 10.1.2.3",
-                      "A  nrem.&lt;account-id&gt;  → 10.1.2.3",
-                      "Un registro A por namespace, todos hacia la IP del PE"), 12, 40, 430, 100, dns, AMBER)
+    zone = d.box(html("1cf17.tmprl.cloud",
+                      "A  apoq.1cf17  → IP del PE",
+                      "A  nrem.1cf17  → la misma IP",
+                      "La IP queda en 10.192.83.48/28"), 12, 40, 430, 100, dns, AMBER)
     d.icon("dns", 22, 74, 30, dns)
     links = d.box(html("VNet links (registration-enabled = false)",
                        "Vincular la zona a toda VNet con Workers o Clients",
                        "Sin zona privada, el hostname resuelve por DNS público",
                        "y el tráfico sale por internet"), 460, 40, 418, 100, dns, AMBER)
     d.text(html("Alternativa sin DNS privado",
-                "address = 10.1.2.3:7233 y tls_server_name (o server_name) = &lt;ns&gt;.&lt;account-id&gt;.tmprl.cloud. "
+                "address = IP del PE:7233 y tls_server_name (o server_name) = &lt;ns&gt;.1cf17.tmprl.cloud. "
                 "Se recomienda DNS privado: mantiene los hostnames estándar, evita el override de SNI y permite "
                 "recrear el PE cambiando solo DNS."), 12, 150, 866, 70, dns, size=10, color="#555555")
 
     # --- Temporal Cloud ----------------------------------------------------------------------
-    tc = d.group("Temporal Cloud — región azure-centralus (cuenta &lt;account-id&gt;)", 1010, 80, 680, 650, "#1A1A1A", "#FAFAFA")
+    tc = d.group("Temporal Cloud — región azure-centralus (cuenta 1cf17)", 1010, 80, 680, 650, "#1A1A1A", "#FAFAFA")
     d.icon("temporal", 10, 7, 24, tc)
 
     pls = d.box(html("Private Link Service", "de Temporal Cloud",
@@ -235,17 +235,17 @@ def build() -> None:
     d.icon("pe", 18, 150, 28, cr)
 
     ns = d.group("Namespaces — las reglas se adjuntan a cada namespace", 12, 282, 656, 354, "#1A1A1A", "#FFFFFF", tc)
-    ns_apoq = d.box(html("apoq.&lt;account-id&gt;  ·  reglas: [CR-AZ]",
+    ns_apoq = d.box(html("apoq.1cf17  ·  reglas: [CR-AZ]",
                          "Solo acepta tráfico de ese Private Link.",
                          "Internet u otro Private Link: rechazado aun con credenciales válidas"),
                     10, 40, 636, 76, ns, GREEN, GREEN_FILL)
     d.icon("temporal", 18, 64, 28, ns)
-    ns_nrem = d.box(html("nrem.&lt;account-id&gt;  ·  reglas: [CR-AZ] + [CR-PUB]",
+    ns_nrem = d.box(html("nrem.1cf17  ·  reglas: [CR-AZ] + [CR-PUB]",
                          "Acepta tráfico autenticado desde Private Link e internet.",
                          "Migración: detach de CR-PUB cuando todos los Workers usen Private Link"),
                     10, 132, 636, 76, ns, AMBER, AMBER_FILL)
     d.icon("temporal", 18, 156, 28, ns)
-    ns_dev = d.box(html("dev.&lt;account-id&gt;  ·  sin reglas (default)",
+    ns_dev = d.box(html("dev.1cf17  ·  sin reglas (default)",
                         "No bloquea tráfico entrante: sirve toda solicitud autenticada"),
                    10, 224, 636, 60, ns, GREY, "#F4F4F4")
     d.icon("temporal", 18, 240, 28, ns)
@@ -271,7 +271,7 @@ def build() -> None:
     d.icon("terraform", 1310, 54, 26, adm)
 
     # --- Flujos ------------------------------------------------------------------------------
-    d.edge(spoke, zone, label="DNS: &lt;ns&gt;.&lt;account-id&gt;.tmprl.cloud → 10.1.2.3", color=AMBER, dashed=True,
+    d.edge(spoke, zone, label="DNS: &lt;ns&gt;.1cf17.tmprl.cloud → IP del PE", color=AMBER, dashed=True,
            exit_=(0.55, 1), entry=(0.53, 0))
     d.edge(workers, pe, label="gRPC TLS :7233", color=GREEN, exit_=(1, 0.5), entry=(0, 0.25))
     d.edge(links, hub, label="VNet link", color=AMBER, dashed=True, end="none", width=1, exit_=(0.5, 0), entry=(0.5, 1))
@@ -294,11 +294,11 @@ def build() -> None:
               "temporal cloud connectivity private create --azure-pe-resource-id … --region azure-centralus. "
               "Temporal aprueba el PE. Guardar el connectivityRuleId."),
         ("4", "Obtener la IP privada del PE (customDnsConfigs[0].ipAddresses[0])."),
-        ("5", "Crear la Private DNS zone &lt;account-id&gt;.tmprl.cloud, un registro A por namespace hacia la IP del PE y "
+        ("5", "Crear la Private DNS zone 1cf17.tmprl.cloud, un registro A por namespace hacia la IP del PE y "
               "vincularla a las VNets de Workers (registration-enabled false). Verificar con nslookup."),
         ("6", "Adjuntar la regla a cada namespace: temporal cloud namespace connectivity attach --namespace … "
               "--connectivity-rule-id …. Si hay Workers por internet, adjuntar también la regla pública, migrar y luego detach."),
-        ("7", "Probar: desde la VNet, temporal workflow list --address &lt;ns&gt;.&lt;account-id&gt;.tmprl.cloud:7233 "
+        ("7", "Probar: desde la VNet, temporal workflow list --address &lt;ns&gt;.1cf17.tmprl.cloud:7233 "
               "responde; desde fuera falla con “Request unauthorized”."),
     ]
     y = 38
