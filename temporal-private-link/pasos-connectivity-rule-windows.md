@@ -52,7 +52,16 @@ unzip "$HOME/Downloads/temporal_cloud_cli_0.4.0_windows_amd64.zip"
 
 Si el zip del CLI tiene otro nombre, usar el nombre real del archivo. Si `unzip` no está, descomprimir con el Explorador y copiar los dos `.exe` a `temporal-cli`.
 
-Tienen que quedar `temporal.exe` y `temporal-cloud.exe` en esa carpeta.
+Los dos `.exe` tienen que quedar sueltos en la raíz de `temporal-cli`, no dentro de otra subcarpeta:
+
+```text
+C:\Users\<usuario>\temporal-cli\temporal.exe
+C:\Users\<usuario>\temporal-cli\temporal-cloud.exe
+```
+
+En Git Bash esa carpeta es `$HOME/temporal-cli`. Si al descomprimir aparece una carpeta intermedia, sacar los `.exe` y dejarlos ahí.
+
+Si `unzip` dice que no encuentra `temporal.zip`, la descarga no se hizo. Volver al paso 2.
 
 ```bash
 export PATH="$HOME/temporal-cli:$PATH"
@@ -83,6 +92,42 @@ temporal cloud whoami
 ```
 
 Tiene que mostrar la cuenta `1cf17`.
+
+Si el login dice `Login successful!` y `whoami` falla con `missing selected ALPN property`, la sesión sí quedó guardada. El fallo es la conexión gRPC hacia `saas-api.tmprl.cloud`: gRPC exige HTTP/2 y en esa conexión no se negoció ALPN `h2`. En un PC corporativo eso suele ser el proxy o la inspección TLS. No hace falta volver a hacer login.
+
+```bash
+echo "HTTPS_PROXY=$HTTPS_PROXY"
+echo "HTTP_PROXY=$HTTP_PROXY"
+echo "https_proxy=$https_proxy"
+temporal --version
+```
+
+Si hay un proxy corporativo y esas variables están vacías, configurar el proxy del banco y repetir `whoami`:
+
+```bash
+export HTTPS_PROXY="http://<host-del-proxy>:<puerto>"
+temporal cloud whoami
+```
+
+Si `whoami` responde, seguir en esa misma sesión.
+
+Si sigue fallando, esa red no deja pasar gRPC hacia Temporal. La regla se puede crear por la API HTTPS, que no usa gRPC. Hace falta una API key de Cloud Ops con permiso para crear Connectivity Rules. Esa key no es el login del navegador.
+
+```bash
+curl --ssl-no-revoke -X POST "https://saas-api.tmprl.cloud/cloud/connectivity-rules" \
+  -H "Authorization: Bearer <API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d "{
+    \"spec\": {
+      \"privateRule\": {
+        \"azurePeResourceId\": \"/subscriptions/5666275e-b163-4b30-a831-76ec556e59ba/resourceGroups/RSGREU2PEVED01/providers/Microsoft.Network/privateEndpoints/AZURE_EU2_DESA_PRVTEDPNT1_TMPC01_AZ1\",
+        \"region\": \"azure-centralus\"
+      }
+    }
+  }"
+```
+
+Si no hay API key, el comando de `temporal cloud connectivity private create` hay que correrlo desde una red que permita HTTP/2 hacia `saas-api.tmprl.cloud:443`.
 
 ## 5. Crear la Connectivity Rule
 
