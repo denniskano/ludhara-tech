@@ -1,6 +1,6 @@
 # Connectivity Rule en Windows (Git Bash)
 
-Pasos para aprobar el Private Endpoint de desarrollo desde Temporal Cloud. El endpoint ya está creado y en **Pending**.
+Pasos para aprobar el Private Endpoint de desarrollo desde Temporal Cloud. El endpoint ya está creado y en **Pending**. El Service Account y su API key ya existen. La key no se escribe en este archivo.
 
 | Dato | Valor |
 |---|---|
@@ -9,8 +9,11 @@ Pasos para aprobar el Private Endpoint de desarrollo desde Temporal Cloud. El en
 | Resource ID | `/subscriptions/5666275e-b163-4b30-a831-76ec556e59ba/resourceGroups/RSGREU2PEVED01/providers/Microsoft.Network/privateEndpoints/AZURE_EU2_DESA_PRVTEDPNT1_TMPC01_AZ1` |
 | Región de la regla | `azure-centralus` |
 | Cuenta Temporal | `1cf17` |
+| Proxy de este PC | `163.116.128.80:8080` |
 
-`tcld` no sirve para Azure. Hay que usar `temporal` y la extensión `temporal-cloud`. La regla tiene que crearse dentro de las 24 horas de creado el endpoint.
+`tcld` no sirve para Azure. La regla se crea con la API key del Service Account. Tiene que crearse dentro de las 24 horas de creado el endpoint.
+
+El Service Account tiene que tener rol **Global Admin**. La key hereda ese rol. Un Service Account de namespace, con rol Read, no puede crear Connectivity Rules.
 
 ## 1. Ver si ya están instalados
 
@@ -41,17 +44,6 @@ curl --ssl-no-revoke -L -o temporal-cloud.zip "https://github.com/temporalio/clo
 
 ## 3. Descomprimir y ponerlos en el PATH
 
-Si los zip quedaron en Descargas:
-
-```bash
-mkdir -p "$HOME/temporal-cli"
-cd "$HOME/temporal-cli"
-unzip "$HOME/Downloads/temporal_cli_"*.zip
-unzip "$HOME/Downloads/temporal_cloud_cli_0.4.0_windows_amd64.zip"
-```
-
-Si el zip del CLI tiene otro nombre, usar el nombre real del archivo. Si `unzip` no está, descomprimir con el Explorador y copiar los dos `.exe` a `temporal-cli`.
-
 Los dos `.exe` tienen que quedar sueltos en la raíz de `temporal-cli`, no dentro de otra subcarpeta:
 
 ```text
@@ -61,58 +53,17 @@ C:\Users\<usuario>\temporal-cli\temporal-cloud.exe
 
 En Git Bash esa carpeta es `$HOME/temporal-cli`. Si al descomprimir aparece una carpeta intermedia, sacar los `.exe` y dejarlos ahí.
 
-Si `unzip` dice que no encuentra `temporal.zip`, la descarga no se hizo. Volver al paso 2.
-
 ```bash
 export PATH="$HOME/temporal-cli:$PATH"
 temporal --version
 temporal cloud --help
 ```
 
-Ese `export` vale solo para la sesión abierta de Git Bash.
+Ese `export` vale solo para la sesión abierta de Git Bash. En este PC, `temporal version 1.11.0` ya respondió.
 
-## 4. Iniciar sesión
+## 4. Proxy
 
-La cuenta de Temporal tiene que poder crear Connectivity Rules.
-
-```bash
-temporal cloud login
-```
-
-Se abre el navegador. Entrar con la cuenta de Temporal Cloud y aceptar. Si el navegador no abre:
-
-```bash
-temporal cloud login --disable-pop-up
-```
-
-Copiar la URL que imprime, abrirla en el navegador y terminar el login.
-
-```bash
-temporal cloud whoami
-```
-
-Tiene que mostrar la cuenta `1cf17`.
-
-Si el login dice `Login successful!` y `whoami` falla con `missing selected ALPN property`, la sesión sí quedó guardada. El fallo es la conexión gRPC hacia `saas-api.tmprl.cloud`: gRPC exige HTTP/2 y en esa conexión no se negoció ALPN `h2`. En un PC corporativo eso suele ser el proxy o la inspección TLS. No hace falta volver a hacer login.
-
-`whoami` es solo la prueba. `temporal cloud connectivity private create` usa el mismo camino. Si `whoami` falla, la Connectivity Rule por CLI también va a fallar. El login sí puede funcionar porque lo hace el navegador.
-
-```bash
-echo "HTTPS_PROXY=$HTTPS_PROXY"
-echo "HTTP_PROXY=$HTTP_PROXY"
-echo "https_proxy=$https_proxy"
-temporal --version
-netsh winhttp show proxy
-```
-
-`temporal version 1.11.0` indica que el CLI está bien. Si `HTTPS_PROXY`, `HTTP_PROXY` y `https_proxy` salen vacíos, Git Bash está saliendo directo. Eso no descarta un proxy de Windows: muchas redes corporativas interceptan el tráfico sin definir esas variables.
-
-`HTTPS_PROXY` no se inventa. Sale del proxy que ya usa el PC:
-
-1. El resultado de `netsh winhttp show proxy`. Si dice `Direct access`, WinHTTP no tiene proxy.
-2. En Windows: **Configuración → Red e Internet → Proxy**. Ahí aparece el proxy manual (`host:puerto`) o la dirección del script de configuración automática.
-3. Si hay script, abrirlo y buscar el proxy que aplica a `saas-api.tmprl.cloud`.
-4. Si no aparece ninguno, pedirlo al equipo de redes. El valor es el mismo proxy que usa el navegador para salir a internet.
+`temporal cloud whoami` y `temporal cloud connectivity private create` usan gRPC hacia `saas-api.tmprl.cloud`. Si fallan con `missing selected ALPN property`, la red no está dejando pasar HTTP/2.
 
 En este PC, `netsh winhttp show proxy` devolvió:
 
@@ -121,27 +72,49 @@ Servidores proxy:  163.116.128.80:8080
 Lista de omisión:  *.credito.bcp.com.pe;*.bcp.com.pe;bcpcmgw.cloudapp.net;outlook.office365.com;<local>
 ```
 
-`saas-api.tmprl.cloud` no está en la lista de omisión, así que Temporal tiene que salir por ese proxy. En la misma Git Bash:
+`saas-api.tmprl.cloud` no está en la lista de omisión. En la misma Git Bash:
 
 ```bash
 export HTTPS_PROXY="http://163.116.128.80:8080"
 export HTTP_PROXY="http://163.116.128.80:8080"
-temporal cloud whoami
 ```
 
-Si `whoami` muestra la cuenta `1cf17`, crear la Connectivity Rule en esa misma sesión.
+Con ese proxy, `whoami` siguió fallando con `missing selected ALPN property`. Si el comando del paso 5 falla igual, usar el `curl` del paso 6. Ese `curl` va por HTTPS y no usa gRPC.
 
-Si el proxy pide usuario y clave, `whoami` falla con un error de autenticación del proxy. El valor queda así, sin pegar la clave en un chat ni en este archivo:
+Para ver si el proxy intercepta TLS:
 
 ```bash
-export HTTPS_PROXY="http://<usuario>:<clave>@163.116.128.80:8080"
-export HTTP_PROXY="http://<usuario>:<clave>@163.116.128.80:8080"
+curl --ssl-no-revoke -x http://163.116.128.80:8080 -vkI https://saas-api.tmprl.cloud
 ```
 
-Si sigue fallando, esa red no deja pasar gRPC hacia Temporal. La regla se puede crear por la API HTTPS, que no usa gRPC. Hace falta una API key de Cloud Ops con permiso para crear Connectivity Rules. Esa key no es el login del navegador.
+Si el `issuer` es una CA del banco o del proxy, pedir a redes que `saas-api.tmprl.cloud:443` salga sin inspección TLS.
+
+## 5. Crear la Connectivity Rule con la API key
+
+Reemplazar `<API_KEY>` por la key del Service Account. No pegarla en este archivo.
 
 ```bash
-curl --ssl-no-revoke -X POST "https://saas-api.tmprl.cloud/cloud/connectivity-rules" \
+export PATH="$HOME/temporal-cli:$PATH"
+export HTTPS_PROXY="http://163.116.128.80:8080"
+export HTTP_PROXY="http://163.116.128.80:8080"
+
+temporal cloud connectivity private create \
+  --api-key "<API_KEY>" \
+  --azure-pe-resource-id "/subscriptions/5666275e-b163-4b30-a831-76ec556e59ba/resourceGroups/RSGREU2PEVED01/providers/Microsoft.Network/privateEndpoints/AZURE_EU2_DESA_PRVTEDPNT1_TMPC01_AZ1" \
+  --region azure-centralus
+```
+
+`--region` es la región del namespace y del alias, no la del Private Endpoint. El endpoint está en East US 2.
+
+Guardar el `connectivityRuleId` que devuelva.
+
+Si este comando falla con `missing selected ALPN property`, la API key no alcanza: el CLI sigue usando gRPC. Pasar al paso 6.
+
+## 6. Si el CLI no pasa: crear la regla por HTTPS
+
+```bash
+curl --ssl-no-revoke -x http://163.116.128.80:8080 \
+  -X POST "https://saas-api.tmprl.cloud/cloud/connectivity-rules" \
   -H "Authorization: Bearer <API_KEY>" \
   -H "Content-Type: application/json" \
   -d "{
@@ -154,24 +127,14 @@ curl --ssl-no-revoke -X POST "https://saas-api.tmprl.cloud/cloud/connectivity-ru
   }"
 ```
 
-Si no hay API key, el comando de `temporal cloud connectivity private create` hay que correrlo desde una red que permita HTTP/2 hacia `saas-api.tmprl.cloud:443`.
+Guardar el id de la regla que devuelva la respuesta.
 
-## 5. Crear la Connectivity Rule
+## 7. Confirmar
 
-```bash
-temporal cloud connectivity private create \
-  --azure-pe-resource-id "/subscriptions/5666275e-b163-4b30-a831-76ec556e59ba/resourceGroups/RSGREU2PEVED01/providers/Microsoft.Network/privateEndpoints/AZURE_EU2_DESA_PRVTEDPNT1_TMPC01_AZ1" \
-  --region azure-centralus
-```
-
-`--region` es la región del namespace y del alias, no la del Private Endpoint. El endpoint está en East US 2.
-
-Guardar el `connectivityRuleId` que devuelva.
-
-## 6. Confirmar
+Si el CLI responde:
 
 ```bash
-temporal cloud connectivity list
+temporal cloud connectivity list --api-key "<API_KEY>"
 ```
 
 En Azure, el Private Endpoint tiene que pasar de **Pending** a **Approved**. Si sigue Pending, el resource ID no coincide o el alias no es el de centralus.
