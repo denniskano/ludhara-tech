@@ -95,21 +95,33 @@ Tiene que mostrar la cuenta `1cf17`.
 
 Si el login dice `Login successful!` y `whoami` falla con `missing selected ALPN property`, la sesión sí quedó guardada. El fallo es la conexión gRPC hacia `saas-api.tmprl.cloud`: gRPC exige HTTP/2 y en esa conexión no se negoció ALPN `h2`. En un PC corporativo eso suele ser el proxy o la inspección TLS. No hace falta volver a hacer login.
 
+`whoami` es solo la prueba. `temporal cloud connectivity private create` usa el mismo camino. Si `whoami` falla, la Connectivity Rule por CLI también va a fallar. El login sí puede funcionar porque lo hace el navegador.
+
 ```bash
 echo "HTTPS_PROXY=$HTTPS_PROXY"
 echo "HTTP_PROXY=$HTTP_PROXY"
 echo "https_proxy=$https_proxy"
 temporal --version
+netsh winhttp show proxy
 ```
 
-Si hay un proxy corporativo y esas variables están vacías, configurar el proxy del banco y repetir `whoami`:
+`temporal version 1.11.0` indica que el CLI está bien. Si `HTTPS_PROXY`, `HTTP_PROXY` y `https_proxy` salen vacíos, Git Bash está saliendo directo. Eso no descarta un proxy de Windows: muchas redes corporativas interceptan el tráfico sin definir esas variables.
+
+`HTTPS_PROXY` no se inventa. Sale del proxy que ya usa el PC:
+
+1. El resultado de `netsh winhttp show proxy`. Si dice `Direct access`, WinHTTP no tiene proxy.
+2. En Windows: **Configuración → Red e Internet → Proxy**. Ahí aparece el proxy manual (`host:puerto`) o la dirección del script de configuración automática.
+3. Si hay script, abrirlo y buscar el proxy que aplica a `saas-api.tmprl.cloud`.
+4. Si no aparece ninguno, pedirlo al equipo de redes. El valor es el mismo proxy que usa el navegador para salir a internet.
+
+Si el proxy es `proxy.empresa:8080`:
 
 ```bash
-export HTTPS_PROXY="http://<host-del-proxy>:<puerto>"
+export HTTPS_PROXY="http://proxy.empresa:8080"
 temporal cloud whoami
 ```
 
-Si `whoami` responde, seguir en esa misma sesión.
+Si `whoami` responde, seguir en esa misma sesión y crear la regla por CLI.
 
 Si sigue fallando, esa red no deja pasar gRPC hacia Temporal. La regla se puede crear por la API HTTPS, que no usa gRPC. Hace falta una API key de Cloud Ops con permiso para crear Connectivity Rules. Esa key no es el login del navegador.
 
