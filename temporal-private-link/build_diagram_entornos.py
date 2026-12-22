@@ -120,7 +120,7 @@ def _environment(d, parent, x, y, stroke, fill, title, env, ip, rule, foot) -> t
         html(
             f"pe-temporal-{env}",
             ip_line,
-            "Alias: pl-…centralus.azure.privatelinkservice",
+            "Alias: pl-ez4ef-pls.ea962d52-4f27-478a-834a-7ff8cd8a5c44.centralus.azure.privatelinkservice",
             "Región de la regla: azure-centralus",
             "El endpoint se crea en eastus2",
         ),
@@ -180,11 +180,12 @@ def _production(d, parent, x, y) -> tuple[str, str, str]:
         html(
             "pe-temporal-prod-centralus",
             "IP de ejemplo 10.24.0.4 · TCP 7233",
-            "Alias PLS azure-centralus",
+            "pl-ez4ef-pls.ea962d52-4f27-478a-834a-7ff8cd8a5c44",
+            ".centralus.azure.privatelinkservice",
             "Regla CR-PROD-CUS",
             "region = azure-centralus",
         ),
-        14, 42, 350, 168, subnet, STEEL, pad=44,
+        14, 42, 350, 168, subnet, STEEL, pad=44, size=10,
     )
     d.icon("pe", 24, 70, 28, subnet)
     d.box(
@@ -308,7 +309,7 @@ def _prod_steps(d: Diagram) -> None:
     d.icon("pe", 8, 6, 24, panel)
     steps = [
         "En la VNet de producción (eastus2), crear snet-privatelink. El NSG permite TCP 7233 solo desde los AKS prod.",
-        "Crear pe-temporal-prod-centralus con el alias de azure-centralus. Copiar su resource ID y su IP privada.",
+        "Crear pe-temporal-prod-centralus con el alias pl-ez4ef-pls.ea962d52-4f27-478a-834a-7ff8cd8a5c44.centralus.azure.privatelinkservice. Copiar su resource ID y su IP privada.",
         "Crear la regla CR-PROD-CUS dentro de las 24 h: temporal cloud connectivity private create --azure-pe-resource-id <id del PE> --region azure-centralus.",
         "Crear pe-temporal-prod-aue en la misma subnet, con el alias de azure-australiaeast. El PE sigue en eastus2; el alias es el de la réplica.",
         "Crear CR-PROD-AUE con el resource ID de ese segundo PE y --region azure-australiaeast. Adjuntar las dos reglas a apoq-prod.1cf17 y a nrem-prod.1cf17.",

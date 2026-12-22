@@ -181,22 +181,22 @@ def build() -> None:
     d.text("Workers y Clients deben enrutar hacia la IP del Private Endpoint. Pueden estar en la misma VNet del "
            "PE o en otra VNet conectada por Peering, VPN o ExpressRoute.", 12, 262, 396, 56, spoke, size=10, color="#555555")
 
-    hub = d.group("vneteu2infrd01 · RG RSGREU2INFRF01", 490, 46, 420, 330, STEEL, STEEL_FILL, az)
+    hub = d.group("vneteu2infrd01 · RG RSGREU2INFRF01", 490, 46, 420, 346, STEEL, STEEL_FILL, az)
     d.icon("vnet", 8, 6, 26, hub)
-    snet = d.group("sneteu2pevetmpcd01 · 10.192.83.48/28", 12, 40, 396, 200, STEEL, "#FFFFFF", hub, dashed=True)
+    snet = d.group("sneteu2pevetmpcd01 · 10.192.83.48/28", 12, 40, 396, 216, STEEL, "#FFFFFF", hub, dashed=True)
     d.icon("subnet", 8, 6, 24, snet)
     d.icon("pe", 18, 50, 34, snet)
     pe = d.box(html("Private Endpoint · pe-temporal-centralus",
                     "IP: la asigna Azure en 10.192.83.52–62",
-                    "Resource: alias del Private Link Service",
-                    "pl-…centralus.azure.privatelinkservice",
-                    "Estado: Pending → Approved"), 10, 36, 376, 100, snet, STEEL)
-    d.icon("nsg", 20, 156, 28, snet)
-    d.box(html("Network Security Group", "Permitir TCP 7233 desde las VNets de workers"), 10, 148, 376, 44, snet, STEEL)
-    conn = d.box(html("Peering · VPN · ExpressRoute", "Conecta spoke ↔ hub (u on-premises)"), 12, 250, 396, 48, hub, STEEL,
+                    "pl-ez4ef-pls.ea962d52-4f27-478a-834a-7ff8cd8a5c44",
+                    ".centralus.azure.privatelinkservice",
+                    "Estado: Pending → Approved"), 10, 36, 376, 112, snet, STEEL, size=10)
+    d.icon("nsg", 20, 164, 28, snet)
+    d.box(html("Network Security Group", "Permitir TCP 7233 desde las VNets de workers"), 10, 156, 376, 44, snet, STEEL)
+    conn = d.box(html("Peering · VPN · ExpressRoute", "Conecta spoke ↔ hub (u on-premises)"), 12, 266, 396, 48, hub, STEEL,
                  size=11, pad=80)
-    d.icon("expressroute", 18, 260, 28, hub)
-    d.icon("vpngw", 50, 260, 28, hub)
+    d.icon("expressroute", 18, 276, 28, hub)
+    d.icon("vpngw", 50, 276, 28, hub)
 
     dns = d.group("Private DNS zone", 20, 400, 890, 230, AMBER, AMBER_FILL, az)
     d.icon("dns", 8, 6, 26, dns)
@@ -320,7 +320,7 @@ def build() -> None:
                 "• En la API el namespace va sin “.tmprl.cloud” (ej.: payments.abcde).",
                 "• La API key solo se usa al crear la regla; deshabilitarla no afecta la regla.",
                 "• tcld no está soportado en Azure: usar temporal cloud CLI, Cloud Ops API o Terraform.",
-                "• La guía muestra dos alias distintos para centralus: confirmar con Temporal antes de crear el PE.",
+                "• Alias vigente de centralus: pl-ez4ef-pls.ea962d52-4f27-478a-834a-7ff8cd8a5c44.centralus.azure.privatelinkservice.",
                 "",
                 "<b>Troubleshooting: el PE sigue en Pending</b>",
                 "• No existe una Connectivity Rule con ese resource ID (listar reglas: temporal cloud connectivity list).",

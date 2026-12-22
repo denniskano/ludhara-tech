@@ -20,6 +20,7 @@ Estos son los datos actuales de Azure para el ambiente de desarrollo. La VNet es
 | Máscara | `/28` |
 | Account ID de Temporal | `1cf17` |
 | Zona DNS privada | `1cf17.tmprl.cloud` |
+| Alias del Private Link Service (centralus) | `pl-ez4ef-pls.ea962d52-4f27-478a-834a-7ff8cd8a5c44.centralus.azure.privatelinkservice` |
 
 El `/28` va de `10.192.83.48` a `10.192.83.63`. Azure reserva la de red (`10.192.83.48`), la puerta de enlace (`10.192.83.49`), las dos de DNS (`10.192.83.50` y `10.192.83.51`) y la de broadcast (`10.192.83.63`). La IP del Private Endpoint la asigna Azure entre `10.192.83.52` y `10.192.83.62`. Esa IP es la que entra en los registros A. `10.192.83.48` es el inicio del prefijo, no la IP del endpoint.
 Libreto: [libreto-diagrama-private-link.md](libreto-diagrama-private-link.md)
@@ -27,7 +28,7 @@ Fuente: Temporal Cloud on Azure Pre-Release Guide (6 de octubre de 2026) y [Quar
 
 Temporal Cloud en Azure está en **pre-release** (invite-only): desarrollo y evaluación, **sin SLA ni producción**. Public Preview objetivo: noviembre 2026. GA objetivo: Q1 2027. Regiones: `centralus`, `australiaeast`.
 
-La guía muestra **dos alias distintos** para `centralus`. Confirmar con Temporal el vigente antes de crear el Private Endpoint.
+El alias vigente de `centralus`, confirmado para esta cuenta, es `pl-ez4ef-pls.ea962d52-4f27-478a-834a-7ff8cd8a5c44.centralus.azure.privatelinkservice`.
 
 ---
 
@@ -52,12 +53,12 @@ Private Link **no cambia** workflows, activities ni task queues. Cambia **por d�
 - CLI: `az`, `temporal cloud` (extensión pre-release). `tcld` **no** está soportado en Azure.
 - Del namespace: ID (`apoq.1cf17`), endpoint gRPC (`<ns>.1cf17.tmprl.cloud:7233` o el que muestre la consola, p. ej. `azure-centralus-prod.a7ux8.tmprl.cloud:7233`).
 
-Alias de Private Link Service (confirmar vigentes):
+Alias de Private Link Service:
 
-| Región Temporal | `--region` | Alias (revisar con Temporal) |
+| Región Temporal | `--region` | Alias |
 |---|---|---|
-| centralus | `azure-centralus` | Guía regiones: `pl-lp9jl-pls.…centralus.azure.privatelinkservice` · Paso de creación: `pl-ez4ef-pls.…centralus.azure.privatelinkservice` |
-| australiaeast | `azure-australiaeast` | `pl-259e9-pls.8c379ece-f7d6-4bb8-ba46-0e14bb8c84ea.australiaeast.azure.privatelinkservice` |
+| centralus | `azure-centralus` | `pl-ez4ef-pls.ea962d52-4f27-478a-834a-7ff8cd8a5c44.centralus.azure.privatelinkservice` (confirmado) |
+| australiaeast | `azure-australiaeast` | `pl-259e9-pls.8c379ece-f7d6-4bb8-ba46-0e14bb8c84ea.australiaeast.azure.privatelinkservice` (guía; pendiente de confirmar para esta cuenta) |
 
 El alias debe ser de la **región del namespace**. El Private Endpoint puede estar en otra región; se recomienda la misma.
 
@@ -80,7 +81,7 @@ El NSG de `sneteu2pevetmpcd01` debe **permitir TCP 7233** desde las VNets de wor
 
 ### 1.2 Crear el Private Endpoint
 
-Portal: Private Endpoint → Resource **by alias** → pegar el alias de la región del namespace → VNet/subnet del paso 1.1.
+Portal: Private Endpoint → Resource **by alias** → pegar `pl-ez4ef-pls.ea962d52-4f27-478a-834a-7ff8cd8a5c44.centralus.azure.privatelinkservice` → VNet/subnet del paso 1.1.
 
 O CLI (nombre y RG de ejemplo):
 

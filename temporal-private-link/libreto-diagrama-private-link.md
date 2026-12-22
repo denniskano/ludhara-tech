@@ -34,7 +34,7 @@ Un aviso antes de empezar: Temporal Cloud en Azure está en pre-release, solo po
 
 **Señalar:** VNet `vneteu2infrd01`, caja del Private Endpoint.
 
-"El Private Endpoint va en `vneteu2infrd01`, resource group `RSGREU2INFRF01`, subnet `sneteu2pevetmpcd01`, prefijo `10.192.83.48/28`. Azure le asigna una IP entre `10.192.83.52` y `10.192.83.62`. Apunta por alias al Private Link Service de Temporal en centralus. Nace en estado Pending y pasa a Approved cuando Temporal lo aprueba.
+"El Private Endpoint va en `vneteu2infrd01`, resource group `RSGREU2INFRF01`, subnet `sneteu2pevetmpcd01`, prefijo `10.192.83.48/28`. Azure le asigna una IP entre `10.192.83.52` y `10.192.83.62`. El alias confirmado de centralus es `pl-ez4ef-pls.ea962d52-4f27-478a-834a-7ff8cd8a5c44.centralus.azure.privatelinkservice`. Nace en estado Pending y pasa a Approved cuando Temporal lo aprueba.
 
 El NSG debe permitir el puerto 7233 desde las VNets de los workers."
 
@@ -126,9 +126,7 @@ Los pasos de Azure se hacen con el portal o Azure CLI. Los de Temporal, con el C
 
 - **Corte de tráfico.** Si adjuntamos solo la regla privada a un namespace que tiene workers saliendo por internet, los cortamos en el acto. Por eso primero adjuntamos privada y pública, migramos y recién después quitamos la pública.
 - **La API es declarativa.** `UpdateNamespace` reemplaza el spec completo. Si se omite un campo, se borra. Siempre hay que partir de la respuesta de `GetNamespace`.
-- **Herramientas.** `tcld` no está soportado en Azure; usamos `temporal cloud` CLI, la Cloud Ops API o Terraform.
-
-Y algo para confirmar con Temporal: la guía muestra dos alias distintos para centralus. Antes de crear el Private Endpoint hay que validar cuál es el vigente."
+- **Herramientas.** `tcld` no está soportado en Azure; usamos `temporal cloud` CLI, la Cloud Ops API o Terraform."
 
 ---
 
@@ -144,7 +142,7 @@ Y algo para confirmar con Temporal: la guía muestra dos alias distintos para ce
 No. Un Private Endpoint da acceso a todos los namespaces de la región. Lo que es por namespace es el registro A en el DNS y la regla adjunta.
 
 **¿El Private Endpoint puede estar en otra región?**
-Sí, pero el alias debe ser de la región del namespace. Se recomienda que endpoint, namespace y workers estén en la misma región.
+Sí. El alias tiene que ser el de centralus: `pl-ez4ef-pls.ea962d52-4f27-478a-834a-7ff8cd8a5c44.centralus.azure.privatelinkservice`. Se recomienda que endpoint, namespace y workers estén en la misma región.
 
 **¿Qué pasa si se borra la API key con la que se creó la regla?**
 Nada. La key solo se usa al crear la regla; no queda asociada a ella.
