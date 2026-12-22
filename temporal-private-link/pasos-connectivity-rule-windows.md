@@ -114,14 +114,29 @@ netsh winhttp show proxy
 3. Si hay script, abrirlo y buscar el proxy que aplica a `saas-api.tmprl.cloud`.
 4. Si no aparece ninguno, pedirlo al equipo de redes. El valor es el mismo proxy que usa el navegador para salir a internet.
 
-Si el proxy es `proxy.empresa:8080`:
+En este PC, `netsh winhttp show proxy` devolvió:
+
+```text
+Servidores proxy:  163.116.128.80:8080
+Lista de omisión:  *.credito.bcp.com.pe;*.bcp.com.pe;bcpcmgw.cloudapp.net;outlook.office365.com;<local>
+```
+
+`saas-api.tmprl.cloud` no está en la lista de omisión, así que Temporal tiene que salir por ese proxy. En la misma Git Bash:
 
 ```bash
-export HTTPS_PROXY="http://proxy.empresa:8080"
+export HTTPS_PROXY="http://163.116.128.80:8080"
+export HTTP_PROXY="http://163.116.128.80:8080"
 temporal cloud whoami
 ```
 
-Si `whoami` responde, seguir en esa misma sesión y crear la regla por CLI.
+Si `whoami` muestra la cuenta `1cf17`, crear la Connectivity Rule en esa misma sesión.
+
+Si el proxy pide usuario y clave, `whoami` falla con un error de autenticación del proxy. El valor queda así, sin pegar la clave en un chat ni en este archivo:
+
+```bash
+export HTTPS_PROXY="http://<usuario>:<clave>@163.116.128.80:8080"
+export HTTP_PROXY="http://<usuario>:<clave>@163.116.128.80:8080"
+```
 
 Si sigue fallando, esa red no deja pasar gRPC hacia Temporal. La regla se puede crear por la API HTTPS, que no usa gRPC. Hace falta una API key de Cloud Ops con permiso para crear Connectivity Rules. Esa key no es el login del navegador.
 
